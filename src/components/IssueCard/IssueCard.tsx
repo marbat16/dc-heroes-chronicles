@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import styles from "./IssueCard.module.css";
+import { type IssueCardProps } from "../../types";
 
-export default function IssueCard({ issue }) {
+
+export default function IssueCard({ issue }: IssueCardProps) {
   const [checkboxState, setCheckboxState] = useState(false);
   useEffect(() => {
     const issueKey = localStorage.getItem(`read_${issue.id}`);

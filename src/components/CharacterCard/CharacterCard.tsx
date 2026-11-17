@@ -1,6 +1,7 @@
 import styles from "./CharacterCard.module.css"; 
+import { type CharacterCardProps } from "../../types"; 
 
-export default function CharacterCard({ name, image, id, onClick }) {
+export default function CharacterCard({ name, image, onClick }: CharacterCardProps) {
   return (
     <div className={styles.card} onClick={onClick}>
       <img

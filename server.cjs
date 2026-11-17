@@ -6,11 +6,8 @@ const app = express();
 const PORT = process.env.PORT || 80;
 
 app.use('/api', createProxyMiddleware({
-  target: 'https://comicvine.gamespot.com/api', 
+  target: 'https://comicvine.gamespot.com', 
   changeOrigin: true,
-  pathRewrite: {
-    '^/api': '', 
-  },
   onProxyRes: function (proxyRes, req, res) {
     proxyRes.headers['Access-Control-Allow-Origin'] = '*';
   }

@@ -6,22 +6,28 @@ import universesData from "../data/universesData.json";
 import styles from "./CharacterPage.module.css";
 import Header from "../components/Header/Header";
 import Loader from "../components/Loader/Loader";
+import { Character, Issue, Universe, GroupedIssues } from "../types";
 
 export default function CharacterPage() {
-  const { id } = useParams();
-  const [character, setCharacter] = useState(null);
+  const { id } = useParams<{ id: string }>();
+  const [character, setCharacter] = useState<Character | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeUnivers, setActiveUnivers] = useState();
-  const [groupedIssue, setGroupedIssue] = useState(null);
+  const [activeUnivers, setActiveUnivers] = useState<string | undefined>(
+    undefined,
+  );
+  const [groupedIssue, setGroupedIssue] = useState<GroupedIssues | null>(null);
   const [offset, setOffset] = useState(0);
-  const [allIssueIds, setAllIssuesIds] = useState([]);
-  const [loadedIssues, setLoadedIssues] = useState([]);
+  const [allIssueIds, setAllIssuesIds] = useState<number[]>([]);
+  const [loadedIssues, setLoadedIssues] = useState<Issue[]>([]);
   const [loadingMore, setLoadingMore] = useState(false);
   const [isLoadingIssues, setIsLoadingIssues] = useState(true);
 
-  function issuesUnivers(listIssues, universes) {
-    const group = {};
-    const other = [];
+  function issuesUnivers(
+    listIssues: Issue[],
+    universes: Universe[],
+  ): GroupedIssues {
+    const group: GroupedIssues = {};
+    const other: Issue[] = [];
 
     listIssues.forEach((issue) => {
       const issueYear = new Date(issue.cover_date).getFullYear();
@@ -35,7 +41,11 @@ export default function CharacterPage() {
           assigned = true;
           break;
         }
-        if (issueYear >= universe.startYear && issueYear <= universe.endYear) {
+        if (
+          universe.endYear !== null &&
+          issueYear >= universe.startYear &&
+          issueYear <= universe.endYear
+        ) {
           if (!group[universe.name]) {
             group[universe.name] = [];
           }
@@ -61,11 +71,10 @@ export default function CharacterPage() {
     setLoadingMore(true);
     setIsLoadingIssues(true);
     const IssuesPart = allIssueIds.slice(offset, offset + 20);
-    const newIssues = [];
+    const newIssues: Issue[] = [];
     for (const id of IssuesPart) {
       try {
         const result = await getIssueById(`4000-${id}`);
-        console.log(result);
         if (result && result.id) {
           newIssues.push(result);
         } else {
@@ -77,14 +86,17 @@ export default function CharacterPage() {
     }
     if (newIssues.length > 0) {
       const sortedNew = newIssues.sort(
-        (a, b) => new Date(a.cover_date) - new Date(b.cover_date),
+        (a: Issue, b: Issue) =>
+          new Date(a.cover_date).getTime() - new Date(b.cover_date).getTime(),
       );
       setLoadedIssues((issues) => {
         const combined = [...issues, ...sortedNew];
 
         if (offset + 20 >= allIssueIds.length) {
           return combined.sort(
-            (a, b) => new Date(a.cover_date) - new Date(b.cover_date),
+            (a: Issue, b: Issue) =>
+              new Date(a.cover_date).getTime() -
+              new Date(b.cover_date).getTime(),
           );
         }
         return combined;
@@ -98,6 +110,7 @@ export default function CharacterPage() {
   useEffect(() => {
     const fetchCharacter = async () => {
       try {
+        if (!id) return;
         const data = await getCharacterByID(id);
         setCharacter(data);
       } catch (err) {
@@ -116,7 +129,6 @@ export default function CharacterPage() {
       if (ids.length === 0) {
         setIsLoadingIssues(false);
       }
-      console.log("character.issue_credits:", character.issue_credits);
     }
   }, [character]);
 
@@ -128,7 +140,7 @@ export default function CharacterPage() {
 
   useEffect(() => {
     if (loadedIssues.length === 0) return;
-    const grouped = issuesUnivers(loadedIssues, universesData);
+    const grouped = issuesUnivers(loadedIssues, universesData as Universe[]);
     setGroupedIssue(grouped);
     if (grouped) {
       if (!activeUnivers || !grouped[activeUnivers]) {
@@ -139,14 +151,14 @@ export default function CharacterPage() {
 
   if (loading || isLoadingIssues) {
     return (
-    <div className={styles.pageWrapper}>
-      <Header />
-      <div className={styles.content}>
-        <Loader text="Loading character..." />
+      <div className={styles.pageWrapper}>
+        <Header searchValue="" onSearchChange={() => {}} showSearch={false} />
+        <div className={styles.content}>
+          <Loader text="Loading character..." />
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
   if (!character) {
     return (
@@ -185,9 +197,12 @@ export default function CharacterPage() {
             </button>
           ))}
         </div>
+        <div className={styles.startText}>
+          <p>START HERE</p>
+        </div>
         <div className={styles.issuesList}>
           {activeUnivers &&
-            groupedIssue[activeUnivers]?.map((issue) => {
+            groupedIssue[activeUnivers]?.map((issue: Issue) => {
               return <IssueCard key={issue.id} issue={issue} />;
             })}
         </div>
@@ -220,7 +235,7 @@ export default function CharacterPage() {
 
   return (
     <div className={styles.pageWrapper}>
-      <Header />
+      <Header searchValue="" onSearchChange={() => {}} showSearch={false} />
       <main className={styles.content}>{renderIssues}</main>
     </div>
   );
