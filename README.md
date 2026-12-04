@@ -4,7 +4,8 @@
 
 ## 🚀 Демо
 
-- **Сайт:** [chronicles-dc-mariam16066.amvera.io](https://chronicles-dc-mariam16066.amvera.io/)
+- **Видео-обзор сайта:** [![Демонстрация проекта](https://github.com/marbat16/dc-heroes-chronicles/blob/main/screenshots/video-preview.png)](https://rutube.ru/video/private/63691c75af6adb5524135b077ae659bd/?p=fJCkMOl4nU_4D8al5giK_A)
+  
 - **Репозиторий:** [github.com/marbat16/dc-heroes-chronicles](https://github.com/marbat16/dc-heroes-chronicles)
 
 ## ✨ Возможности
@@ -20,6 +21,7 @@
 ## 🛠 Технологии
 
 - **React** — UI-библиотека
+- **TypeScript** — типизация компонентов и данных API
 - **React Router** — маршрутизация
 - **Vite** — сборка
 - **CSS Modules** — стилизация
